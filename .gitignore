@@ -1,5 +1,8 @@
+# Documents in the library_documents folder
+library_documents/*
+
 # Byte-compiled / cache files
-__pychache__/
+__pycache__/
 
 # Virtual Environments 
 .venv/
