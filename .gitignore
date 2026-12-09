@@ -1,0 +1,21 @@
+# Byte-compiled / cache files
+__pychache__/
+
+# Virtual Environments 
+.venv/
+venv/
+env/
+
+# Environemnt Variables 
+.env
+.env.*
+
+# Jupyter Notebook Checkpoints 
+.ipynb_checkpoints/
+
+# Editor & OS files 
+.vscode/
+.idea/
+.DS_Store
+.pycharm/
+
