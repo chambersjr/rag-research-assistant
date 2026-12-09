@@ -1,6 +1,9 @@
 # Documents in the library_documents folder
 library_documents/*
 
+# Personal Test Jupyter Notebooks
+LibraryRAGAgent-Testing/test_notebook.ipynb
+
 # Byte-compiled / cache files
 __pycache__/
 
