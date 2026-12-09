@@ -1,11 +1,17 @@
-# Running the assistant
+# AGENTS.md — RAG Research Assistant
 
-- Run `python query_rag.py` from the repo root: the watcher resolves `./library_documents` against the working directory. The query CLI starts its own watcher; use `python ingest_watcher.py` only for ingestion without the CLI. Running both can index each new file twice.
-- Both scripts load `.env` and initialize PGVector at import time. Even importing a parser from `ingest_watcher.py` requires `OPENAI_API_KEY`, `POSTGRES_CONNECTION_STRING`, `POSTGRES_COLLECTION_NAME`, and reachable PostgreSQL with pgvector.
-- The watcher handles file creation directly under `library_documents/`. It does not backfill existing files or sync edits, deletions, or subdirectories. Re-ingesting a file appends chunks; it does not replace them by filename.
-- The scripts configure `text-embedding-3-small` independently; keep ingestion and retrieval aligned when changing models. Preserve `metadata["source"]` (the filename) through chunking: `query_rag.format_docs` uses it to label retrieved text.
+## Project Overview
+Local semantic search and Retrieval-Augmented Generation (RAG) assistant backed by PostgreSQL (`pgvector`), OpenAI models/embeddings, and a `watchdog` file observer over `library_documents/`.
 
-# Verification
+## Key Files & Directories
+- `query_rag.py`: Interactive terminal query loop using LangChain / `PGVector` and OpenAI chat/embedding models.
+- `ingest_watcher.py`: Background `watchdog` observer (`ResearchLibraryHandler` and `start_file_watcher`) that ingests documents added to `library_documents/`.
+- `LibraryRAGAgent-Testing/test_notebook.ipynb`: Exploratory testing notebook.
+- `library_documents/`: Local source files (`.pdf`, `.html`, etc.) — ignored in Git via `library_documents/*`.
+- `requirements.txt`: Python dependencies.
 
-- There is no automated test suite. `LibraryRAGAgent-Testing/test_notebook.ipynb` is exploratory: it duplicates parser code, upgrades a dependency, and uses absolute paths from the author's machine.
-- For a live check, use a disposable `POSTGRES_COLLECTION_NAME`, start the query CLI, then copy a PDF or HTML file into the watched directory under a new name. Wait for `Successfully indexed` before asking about its contents. The completion notification also fires after caught processing errors.
+## Conventions & Safety Rules
+- Never commit secrets, API keys, `.env` files, or local library documents.
+- Preserve thread safety when passing callbacks or shared state between `watchdog` observer threads and the main/query thread.
+- Keep changes minimal, well-scoped, and compatible with Python 3.11+ and `pgvector`.
+- Before finishing multi-file edits, summarize changes and note any manual steps (such as database migrations or environment variables).
